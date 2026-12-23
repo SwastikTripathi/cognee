@@ -33,8 +33,10 @@ export function durationSeconds(s: { started_at: string | null; ended_at: string
 }
 
 export function formatDuration(sec: number): string {
-  if (sec < 1) return `${sec.toFixed(1)}s`;
-  if (sec < 60) return `${Math.round(sec)}s`;
-  if (sec < 3600) return `${Math.floor(sec / 60)}m ${Math.round(sec % 60)}s`;
-  return `${Math.floor(sec / 3600)}h ${Math.floor((sec % 3600) / 60)}m`;
+  // Round once, then split, so 119.6s reads "2m 0s" rather than "1m 60s"
+  if (sec < 0.95) return `${sec.toFixed(1)}s`;
+  const total = Math.round(sec);
+  if (total < 60) return `${total}s`;
+  if (total < 3600) return `${Math.floor(total / 60)}m ${total % 60}s`;
+  return `${Math.floor(total / 3600)}h ${Math.floor((total % 3600) / 60)}m`;
 }
